@@ -377,6 +377,7 @@
         else { data.id = db.nextId++; data.weddingCode = w.code; data.tgId = null; data.source = 'manual'; db.guests.push(data); }
         save(); return { ok: true };
       },
+      guestProfile: function () { return { ok: true }; },
       deleteGuest: function (i) { var w = own(i.code); var db = load(); db.guests = db.guests.filter(function (g) { return !(g.id === i.id && g.weddingCode === w.code); }); save(); return { ok: true }; }
     };
   })();
@@ -566,7 +567,8 @@
     bg.innerHTML = '<div class="sheet"><h2 style="margin-top:0">' + (isNew ? 'Mehmon qo\'shish' : 'Mehmon') + '</h2>' +
       (g.source === 'telegram' ? '<div class="card" style="margin:8px 0 4px;padding:12px"><div class="muted">Javob berilgan Telegram hisobi</div><div style="font-weight:600;margin-top:2px">' + esc(g.tgName || '—') + (g.tgUsername ? ' <span style="color:var(--link)">@' + esc(g.tgUsername) + '</span>' : '') + '</div>' +
         (nameMismatch(g) ? '<div class="muted" style="color:#b36b00;margin-top:4px">⚠️ Yozilgan ism ("' + esc(g.name) + '") Telegram ismidan farq qiladi.</div>' : '') +
-        (g.tgUsername ? '<button class="btn secondary" id="g_profile" style="margin-top:10px">👤 Telegram profilini ochish</button>' : '<div class="muted" style="margin-top:4px">Bu hisobda @username yo\'q, ID: ' + esc(g.tgId) + '</div>') + '</div>' : '') +
+        (g.tgUsername ? '<button class="btn secondary" id="g_profile" style="margin-top:10px">👤 Telegram profilini ochish</button>'
+          : '<div class="muted" style="margin-top:4px">Bu hisobda @username yo\'q.</div><button class="btn secondary" id="g_profile_bot" style="margin-top:10px">👤 Profil havolasini botdan olish</button>') + '</div>' : '') +
       '<label>Ism *</label><input id="g_name" maxlength="100" value="' + esc(g.name) + '" placeholder="Masalan: Bobojon buva">' +
       '<div class="row"><div><label>Tomon</label><select id="g_side"><option value="">—</option><option value="kuyov"' + (g.side === 'kuyov' ? ' selected' : '') + '>Kuyov tomoni</option><option value="kelin"' + (g.side === 'kelin' ? ' selected' : '') + '>Kelin tomoni</option></select></div>' +
       '<div><label>Kishilar soni</label><input id="g_persons" type="number" min="1" max="20" value="' + esc(Math.max(1, g.persons || 1)) + '"></div></div>' +
@@ -579,6 +581,15 @@
     function close() { bg.remove(); }
     bg.onclick = function (e) { if (e.target === bg) close(); };
     $('#g_close').onclick = close;
+    var profBot = $('#g_profile_bot');
+    if (profBot) profBot.onclick = function () {
+      profBot.disabled = true;
+      call('guestProfile', { code: w.code, id: g.id }).then(function () {
+        haptic('success');
+        profBot.textContent = '✅ Bot sizga havola yubordi';
+        toast('Bot chatini oching: mehmon ismini bossangiz, profili ochiladi');
+      }, function (e) { profBot.disabled = false; $('#gerr').innerHTML = '<div class="error">' + esc(e.message) + '</div>'; });
+    };
     var prof = $('#g_profile');
     if (prof) prof.onclick = function () {
       var u = 'https://t.me/' + g.tgUsername;
