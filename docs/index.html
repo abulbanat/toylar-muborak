@@ -217,6 +217,17 @@
     return Math.ceil(ms / 86400000);
   }
   function plural(n, word) { return n + ' ' + word; }
+  // Mehmon yozgan ism uning Telegram ismiga mos keladimi (bir-birining ichida bo'lsa yetarli)
+  function nameMismatch(g) {
+    if (!g.tgName) return false;
+    var a = g.name.toLowerCase().replace(/\s+/g, ' ').trim(), b = g.tgName.toLowerCase().replace(/\s+/g, ' ').trim();
+    var aw = a.split(' '), bw = b.split(' ');
+    return !aw.some(function (x) { return x.length > 1 && b.indexOf(x) >= 0; }) && !bw.some(function (x) { return x.length > 1 && a.indexOf(x) >= 0; });
+  }
+  function tgIdentity(g) {
+    if (g.source !== 'telegram' || !g.tgName) return '';
+    return 'Telegram: ' + g.tgName + (g.tgUsername ? ' (@' + g.tgUsername + ')' : '');
+  }
   function haptic(type) { try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred(type); } catch (e) {} }
   function toast(text) {
     var t = document.createElement('div');
@@ -279,7 +290,7 @@
 
   // ---------- Demo rejim (Telegram'dan tashqarida ochilganda) ----------
   var Mock = (function () {
-    var KEY = 'toy-taklifnoma-demo-v1';
+    var KEY = 'toy-taklifnoma-demo-v2';
     var mem = null;
     var asGuest = false;
     function load() {
@@ -302,10 +313,10 @@
           message: 'Hayotimizning eng baxtli kunida siz azizlarni yonimizda ko\'rishni istaymiz. Nikoh to\'yimizga marhamat qiling!'
         }],
         guests: [
-          { id: 1, weddingCode: 'demo123', tgId: 11, name: 'Aziz Tursunov', side: 'kuyov', status: 'yes', persons: 2, note: '', source: 'telegram', updatedAt: now - 600 },
-          { id: 2, weddingCode: 'demo123', tgId: 12, name: 'Dilnoza opa', side: 'kelin', status: 'yes', persons: 4, note: 'Bolalar bilan kelamiz', source: 'telegram', updatedAt: now - 3600 },
-          { id: 3, weddingCode: 'demo123', tgId: 13, name: 'Sardor', side: 'kuyov', status: 'maybe', persons: 1, note: '', source: 'telegram', updatedAt: now - 7200 },
-          { id: 4, weddingCode: 'demo123', tgId: 14, name: 'Nodira Karimova', side: 'kelin', status: 'no', persons: 0, note: 'Safarda bo\'laman, tabriklayman!', source: 'telegram', updatedAt: now - 9000 },
+          { id: 1, weddingCode: 'demo123', tgId: 11, tgName: 'Aziz Tursunov', tgUsername: 'aziz_t', name: 'Aziz Tursunov', side: 'kuyov', status: 'yes', persons: 2, note: '', source: 'telegram', updatedAt: now - 600 },
+          { id: 2, weddingCode: 'demo123', tgId: 12, tgName: 'Dilnoza Rahimova', tgUsername: 'dilnoza_r', name: 'Dilnoza opa', side: 'kelin', status: 'yes', persons: 4, note: 'Bolalar bilan kelamiz', source: 'telegram', updatedAt: now - 3600 },
+          { id: 3, weddingCode: 'demo123', tgId: 13, tgName: 'Botir Qodirov', tgUsername: '', name: 'Sardor', side: 'kuyov', status: 'maybe', persons: 1, note: '', source: 'telegram', updatedAt: now - 7200 },
+          { id: 4, weddingCode: 'demo123', tgId: 14, tgName: 'Nodira K.', tgUsername: 'nodira', name: 'Nodira Karimova', side: 'kelin', status: 'no', persons: 0, note: 'Safarda bo\'laman, tabriklayman!', source: 'telegram', updatedAt: now - 9000 },
           { id: 5, weddingCode: 'demo123', tgId: null, name: 'Bobojon buva', side: 'kuyov', status: 'invited', persons: 2, note: 'Telefon orqali aytiladi', source: 'manual', updatedAt: now - 12000 }
         ]
       };
@@ -346,6 +357,7 @@
         var persons = i.status === 'no' ? 0 : Math.max(1, Math.min(20, +i.persons || 1));
         var g = db.guests.filter(function (x) { return x.weddingCode === w.code && x.tgId === uid(); })[0];
         var data = { status: i.status, persons: persons, name: (i.name || '').trim() || 'Mehmon', note: (i.note || '').trim(), side: i.side || '', updatedAt: Math.floor(Date.now() / 1000) };
+        data.tgName = asGuest ? 'Mehmon Demo' : 'Siz'; data.tgUsername = asGuest ? 'mehmon_demo' : '';
         if (g) Object.assign(g, data); else { data.id = db.nextId++; data.weddingCode = w.code; data.tgId = uid(); data.source = 'telegram'; db.guests.push(data); }
         save(); return { ok: true, myAnswer: { status: data.status, persons: persons, name: data.name, note: data.note } };
       },
@@ -516,7 +528,9 @@
       } else {
         html += '<div class="card" style="padding:4px 16px">' + shown.map(function (g) {
           var st = STATUS[g.status] || STATUS.invited;
-          return '<div class="guest" data-id="' + g.id + '"><div style="flex:1;min-width:0"><div class="gname">' + esc(g.name) + (g.source === 'manual' ? ' <span class="side">· qo\'lda</span>' : '') + '</div>' +
+          var ident = tgIdentity(g), warn = nameMismatch(g);
+          return '<div class="guest" data-id="' + g.id + '"><div style="flex:1;min-width:0"><div class="gname">' + esc(g.name) + (warn ? ' <span title="Ism Telegram hisobidagi ismdan farq qiladi">⚠️</span>' : '') + (g.source === 'manual' ? ' <span class="side">· qo\'lda</span>' : '') + '</div>' +
+            (ident ? '<div class="side" style="color:' + (warn ? '#b36b00' : 'var(--link)') + '">' + esc(ident) + '</div>' : '') +
             '<div class="side">' + [g.side ? (g.side === 'kuyov' ? 'Kuyov tomoni' : 'Kelin tomoni') : '', g.status !== 'no' ? g.persons + ' kishi' : ''].filter(Boolean).join(' · ') + '</div>' +
             (g.note ? '<div class="muted" style="margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">“' + esc(g.note) + '”</div>' : '') +
             '</div><span class="chip ' + esc(g.status) + '">' + st.emoji + ' ' + st.label + '</span></div>';
@@ -550,7 +564,9 @@
     var bg = document.createElement('div');
     bg.className = 'sheet-bg';
     bg.innerHTML = '<div class="sheet"><h2 style="margin-top:0">' + (isNew ? 'Mehmon qo\'shish' : 'Mehmon') + '</h2>' +
-      (g.source === 'telegram' ? '<p class="muted">Bu mehmon o\'zi Telegram orqali javob bergan.</p>' : '') +
+      (g.source === 'telegram' ? '<div class="card" style="margin:8px 0 4px;padding:12px"><div class="muted">Javob berilgan Telegram hisobi</div><div style="font-weight:600;margin-top:2px">' + esc(g.tgName || '—') + (g.tgUsername ? ' <span style="color:var(--link)">@' + esc(g.tgUsername) + '</span>' : '') + '</div>' +
+        (nameMismatch(g) ? '<div class="muted" style="color:#b36b00;margin-top:4px">⚠️ Yozilgan ism ("' + esc(g.name) + '") Telegram ismidan farq qiladi.</div>' : '') +
+        (g.tgUsername ? '<button class="btn secondary" id="g_profile" style="margin-top:10px">👤 Telegram profilini ochish</button>' : '<div class="muted" style="margin-top:4px">Bu hisobda @username yo\'q, ID: ' + esc(g.tgId) + '</div>') + '</div>' : '') +
       '<label>Ism *</label><input id="g_name" maxlength="100" value="' + esc(g.name) + '" placeholder="Masalan: Bobojon buva">' +
       '<div class="row"><div><label>Tomon</label><select id="g_side"><option value="">—</option><option value="kuyov"' + (g.side === 'kuyov' ? ' selected' : '') + '>Kuyov tomoni</option><option value="kelin"' + (g.side === 'kelin' ? ' selected' : '') + '>Kelin tomoni</option></select></div>' +
       '<div><label>Kishilar soni</label><input id="g_persons" type="number" min="1" max="20" value="' + esc(Math.max(1, g.persons || 1)) + '"></div></div>' +
@@ -563,6 +579,11 @@
     function close() { bg.remove(); }
     bg.onclick = function (e) { if (e.target === bg) close(); };
     $('#g_close').onclick = close;
+    var prof = $('#g_profile');
+    if (prof) prof.onclick = function () {
+      var u = 'https://t.me/' + g.tgUsername;
+      if (LIVE && tg.openTelegramLink) tg.openTelegramLink(u); else openLink(u);
+    };
     $('#g_save').onclick = function () {
       var btn = this; btn.disabled = true;
       call('saveGuest', { code: w.code, id: g.id, name: $('#g_name').value, side: $('#g_side').value, status: $('#g_status').value, persons: +$('#g_persons').value || 1, note: $('#g_note').value })
