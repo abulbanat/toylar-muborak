@@ -175,7 +175,8 @@
   var API_URL = 'https://rqbhqrgjbpeaurmwyjhk.supabase.co/functions/v1/api';
   var BOT_USERNAME = 'toylarmuborak_app_bot';
   var tg = window.Telegram && window.Telegram.WebApp;
-  var HAS_SERVERLESS = !!(tg && tg.Serverless && typeof tg.Serverless.call === 'function');
+  // Serverless faqat ilova Telegram serverida (app<id>.tgcloud.ai) ochilganda ishlaydi
+  var HAS_SERVERLESS = !!(tg && tg.Serverless && typeof tg.Serverless.call === 'function' && /\.tgcloud\.ai$/i.test(location.hostname));
   var LIVE = !!(tg && tg.initData && (HAS_SERVERLESS || API_URL));
   if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
 
