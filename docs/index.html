@@ -230,7 +230,17 @@
     window.open(url, '_blank', 'noopener');
   }
   function shareInvite(w) {
-    var text = '💌 ' + w.groom + ' va ' + w.bride + ' nikoh to\'yiga taklifnoma. Javobingizni bir tugma bilan yuboring:';
+    // Telegram'ning tayyor xabari: rasmli karta + "Taklifnomani ochish" tugmasi
+    if (LIVE && typeof tg.shareMessage === 'function') {
+      call('prepareShare', { code: w.code }).then(function (r) {
+        tg.shareMessage(r.id, function (sent) { if (sent) { haptic('success'); toast('Taklifnoma yuborildi'); } });
+      }, function () { shareLink(w); });
+      return;
+    }
+    shareLink(w);
+  }
+  function shareLink(w) {
+    var text = '💍 ' + w.groom + ' va ' + w.bride + ' sizni nikoh to\'yiga taklif qiladi!\n📅 ' + fmtDate(w) + ', soat ' + w.time + '\n📍 ' + w.venue + '\n\nTaklifnomani ochish va javob berish uchun havolani bosing.';
     var url = 'https://t.me/share/url?url=' + encodeURIComponent(w.link) + '&text=' + encodeURIComponent(text);
     if (LIVE && tg.openTelegramLink) { tg.openTelegramLink(url); }
     else { copy(w.link); }
@@ -686,9 +696,18 @@
 
   // ---------- Ishga tushirish ----------
   function startCode() {
+    // Taklifnoma kodi turli Telegram ilovalarida turli joyda keladi: hammasini tekshiramiz
+    var cands = [];
     var q = new URLSearchParams(location.search);
-    var c = q.get('code') || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '';
-    return /^[a-z0-9]{4,20}$/i.test(c) ? c.toLowerCase() : '';
+    cands.push(q.get('code'), q.get('tgWebAppStartParam'), q.get('startapp'));
+    try { var h = new URLSearchParams(location.hash.replace(/^#/, '')); cands.push(h.get('tgWebAppStartParam')); } catch (e) {}
+    if (tg && tg.initDataUnsafe) cands.push(tg.initDataUnsafe.start_param);
+    if (tg && tg.initData) { try { cands.push(new URLSearchParams(tg.initData).get('start_param')); } catch (e) {} }
+    for (var i = 0; i < cands.length; i++) {
+      var c = cands[i];
+      if (c && /^[a-z0-9]{4,20}$/i.test(c)) return c.toLowerCase();
+    }
+    return '';
   }
   var code = startCode();
   if (!LIVE && new URLSearchParams(location.search).get('as') === 'guest') Mock.setGuest(true);
