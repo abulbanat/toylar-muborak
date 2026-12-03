@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>To'y taklifnomasi</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: var(--tg-theme-secondary-bg-color, #f2efe8);
+    --card: var(--tg-theme-bg-color, #ffffff);
+    --text: var(--tg-theme-text-color, #1d1d1f);
+    --hint: var(--tg-theme-hint-color, #8a8a8e);
+    --link: var(--tg-theme-link-color, #2a7a8c);
+    --btn: var(--tg-theme-button-color, #1f5f6e);
+    --btn-text: var(--tg-theme-button-text-color, #ffffff);
+    --line: color-mix(in srgb, var(--hint) 25%, transparent);
+    --ok: #2e8b57; --no: #c0392b; --maybe: #d4a017; --wait: #8a8a8e;
+    --serif: "Cormorant Garamond", "Playfair Display", Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 16px 16px 96px; }
+  .demo-ribbon { background: #fff4d6; color: #6b4e00; font-size: 13px; text-align: center; padding: 6px 12px; }
+  h1 { font-size: 22px; margin: 4px 0 2px; }
+  h2 { font-size: 17px; margin: 20px 0 8px; }
+  .sub { color: var(--hint); font-size: 14px; margin: 0 0 16px; }
+  .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 12px; padding: 14px; background: var(--btn); color: var(--btn-text); font-weight: 600; cursor: pointer; }
+  .btn.secondary { background: color-mix(in srgb, var(--btn) 12%, transparent); color: var(--btn); }
+  .btn.danger { background: transparent; color: var(--no); }
+  .btn:disabled { opacity: .5; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  label { display: block; font-size: 13px; color: var(--hint); margin: 12px 0 6px; }
+  input, select, textarea { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); outline: none; }
+  input:focus, select:focus, textarea:focus { border-color: var(--btn); }
+  textarea { min-height: 84px; resize: vertical; }
+  .muted { color: var(--hint); font-size: 13px; }
+  .center { text-align: center; }
+  .empty { text-align: center; padding: 36px 16px; color: var(--hint); }
+  .empty .big { font-size: 44px; }
+  .error { background: #fdecea; color: #8e1b10; border-radius: 10px; padding: 10px 12px; margin: 10px 0; font-size: 14px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: rgba(20,20,20,.88); color: #fff; padding: 10px 16px; border-radius: 20px; font-size: 14px; z-index: 50; }
+
+  /* Ro'yxatdagi to'y kartasi */
+  .wcard { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .wcard .ring { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; flex: none; }
+  .wcard .names { font-family: var(--serif); font-size: 20px; font-weight: 600; }
+  .wcard .chev { margin-left: auto; color: var(--hint); font-size: 20px; }
+
+  /* Mavzu tanlash */
+  .themes { display: flex; gap: 10px; }
+  .swatch { flex: 1; height: 54px; border-radius: 12px; border: 2px solid transparent; cursor: pointer; position: relative; }
+  .swatch.on { border-color: var(--btn); box-shadow: 0 0 0 2px var(--card) inset; }
+  .swatch span { position: absolute; bottom: 4px; left: 0; right: 0; text-align: center; font-size: 11px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+
+  /* Statistika */
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat { background: var(--card); border-radius: 12px; padding: 12px; }
+  .stat b { display: block; font-size: 24px; }
+  .stat small { color: var(--hint); }
+  .bar { height: 10px; background: var(--line); border-radius: 6px; overflow: hidden; margin: 8px 0 4px; }
+  .bar i { display: block; height: 100%; background: var(--ok); }
+  .bar.over i { background: var(--no); }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; margin: 8px 0; }
+  .tab { border: 0; border-radius: 16px; padding: 7px 12px; background: var(--card); color: var(--text); font-size: 14px; white-space: nowrap; cursor: pointer; }
+  .tab.on { background: var(--btn); color: var(--btn-text); }
+  .guest { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .guest:last-child { border-bottom: 0; }
+  .guest .gname { font-weight: 600; }
+  .chip { font-size: 12px; padding: 3px 8px; border-radius: 10px; white-space: nowrap; }
+  .chip.yes { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
+  .chip.no { background: color-mix(in srgb, var(--no) 12%, transparent); color: var(--no); }
+  .chip.maybe { background: color-mix(in srgb, var(--maybe) 18%, transparent); color: #9a7200; }
+  .chip.invited { background: var(--line); color: var(--hint); }
+  .side { font-size: 11px; color: var(--hint); }
+
+  /* Pastdan chiquvchi oyna */
+  .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 40; display: flex; align-items: flex-end; }
+  .sheet { background: var(--bg); width: 100%; max-width: 560px; margin: 0 auto; border-radius: 18px 18px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); max-height: 90vh; overflow-y: auto; }
+
+  /* ===== Taklifnoma ===== */
+  .inv { --paper: #f7f1e3; --ink: #20302f; --accent: #c9a24a; --deep: #0f3d4a; --soft: #e8dcc0; }
+  .inv.oltin { --paper: #fbf6ea; --ink: #3b2a12; --accent: #b8892d; --deep: #6d4c17; --soft: #efe2c4; }
+  .inv.anor  { --paper: #fbf1ee; --ink: #3a1418; --accent: #c9a24a; --deep: #7a1f2b; --soft: #f0d6d2; }
+  .inv.tun   { --paper: #f3f1ea; --ink: #18203a; --accent: #c7a75c; --deep: #141b33; --soft: #dcdbe6; }
+  .inv { background: var(--deep); min-height: 100vh; padding: 18px 14px 40px; }
+  .paper { position: relative; background: var(--paper); color: var(--ink); border-radius: 20px; padding: 46px 26px 58px; text-align: center; max-width: 520px; margin: 0 auto; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.35); }
+  .paper::before { content: ""; position: absolute; inset: 10px; border: 1.5px solid var(--accent); border-radius: 14px; pointer-events: none; }
+  .paper::after { content: ""; position: absolute; inset: 15px; border: .75px solid color-mix(in srgb, var(--accent) 60%, transparent); border-radius: 11px; pointer-events: none; }
+  .orn { width: 84px; height: 84px; margin: 0 auto 6px; display: block; color: var(--accent); }
+  .corner { position: absolute; width: 70px; height: 70px; color: var(--accent); opacity: .9; }
+  .corner.tl { top: 6px; left: 6px; } .corner.tr { top: 6px; right: 6px; transform: scaleX(-1); }
+  .corner.bl { bottom: 6px; left: 6px; transform: scaleY(-1); } .corner.br { bottom: 6px; right: 6px; transform: scale(-1,-1); }
+  .greet { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, var(--ink) 70%, transparent); margin: 4px 0 12px; }
+  .couple { font-family: var(--serif); font-size: 40px; line-height: 1.05; font-weight: 600; color: var(--deep); margin: 6px 0; }
+  .couple .amp { display: block; font-size: 24px; color: var(--accent); font-style: italic; margin: 4px 0; }
+  .msg { font-size: 15px; line-height: 1.55; margin: 14px auto 18px; max-width: 400px; white-space: pre-line; }
+  .divider { display: flex; align-items: center; gap: 10px; color: var(--accent); margin: 18px 10px; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--accent) 70%, transparent); }
+  .when { font-family: var(--serif); font-size: 26px; font-weight: 600; color: var(--deep); }
+  .when small { display: block; font-family: var(--sans); font-size: 14px; font-weight: 400; color: color-mix(in srgb, var(--ink) 75%, transparent); margin-top: 4px; }
+  .venue { font-size: 18px; font-weight: 600; margin-top: 4px; }
+  .addr { font-size: 14px; color: color-mix(in srgb, var(--ink) 70%, transparent); margin-top: 4px; }
+  .maplink { display: inline-block; margin-top: 12px; padding: 9px 16px; border-radius: 20px; border: 1px solid var(--accent); color: var(--deep); text-decoration: none; font-size: 14px; font-weight: 600; cursor: pointer; background: transparent; }
+  .countdown { display: flex; justify-content: center; gap: 8px; margin: 18px 0 6px; }
+  .countdown div { background: var(--soft); border-radius: 10px; min-width: 64px; padding: 8px 6px; }
+  .countdown b { display: block; font-family: var(--serif); font-size: 26px; color: var(--deep); }
+  .countdown span { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+  .hosts { font-style: italic; font-family: var(--serif); font-size: 18px; margin-top: 16px; }
+
+  .rsvp { max-width: 520px; margin: 16px auto 0; background: var(--paper); color: var(--ink); border-radius: 18px; padding: 18px; }
+  .rsvp h3 { margin: 0 0 4px; text-align: center; font-family: var(--serif); font-size: 24px; color: var(--deep); }
+  .rsvp p { text-align: center; margin: 0 0 12px; font-size: 14px; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .choice { border: 1.5px solid var(--soft); background: #fff; border-radius: 12px; padding: 12px 4px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .choice .e { display: block; font-size: 22px; margin-bottom: 2px; }
+  .choice.on { border-color: var(--deep); background: var(--deep); color: var(--paper); }
+  .rsvp label { color: color-mix(in srgb, var(--ink) 65%, transparent); }
+  .rsvp input, .rsvp select, .rsvp textarea { background: #fff; color: var(--ink); border-color: var(--soft); }
+  .stepper { display: flex; align-items: center; gap: 10px; }
+  .stepper button { width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid var(--soft); background: #fff; font-size: 22px; cursor: pointer; color: var(--ink); }
+  .stepper b { min-width: 40px; text-align: center; font-size: 20px; }
+  .rsvp .btn { background: var(--deep); color: var(--paper); margin-top: 16px; }
+  .thanks { text-align: center; padding: 8px 0; }
+  .thanks .e { font-size: 42px; }
+  .owner-bar { max-width: 520px; margin: 0 auto 12px; background: rgba(255,255,255,.12); color: #fff; border-radius: 12px; padding: 10px 12px; font-size: 14px; display: flex; align-items: center; gap: 10px; }
+  .owner-bar button { margin-left: auto; border: 0; border-radius: 10px; background: #fff; color: #111; padding: 8px 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .foot { text-align: center; color: rgba(255,255,255,.55); font-size: 12px; margin-top: 18px; }
+  .loading { display: grid; place-items: center; min-height: 60vh; color: var(--hint); }
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">Yuklanmoqda…</div></div>
+
+<!-- Naqsh: sakkiz qirrali yulduz va gul (original geometrik bezak) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="star" viewBox="0 0 100 100">
+      <g fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="22" y="22" width="56" height="56"/>
+        <rect x="22" y="22" width="56" height="56" transform="rotate(45 50 50)"/>
+        <circle cx="50" cy="50" r="15"/>
+        <circle cx="50" cy="50" r="6" fill="currentColor"/>
+        <path d="M50 4 L50 14 M50 86 L50 96 M4 50 L14 50 M86 50 L96 50"/>
+      </g>
+      <g fill="currentColor">
+        <path d="M50 35 C54 42 54 44 50 50 C46 44 46 42 50 35Z"/>
+        <path d="M50 65 C54 58 54 56 50 50 C46 56 46 58 50 65Z"/>
+        <path d="M35 50 C42 46 44 46 50 50 C44 54 42 54 35 50Z"/>
+        <path d="M65 50 C58 46 56 46 50 50 C56 54 58 54 65 50Z"/>
+      </g>
+    </symbol>
+    <symbol id="corner" viewBox="0 0 70 70">
+      <g fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M6 64 C6 30 30 6 64 6"/>
+        <path d="M14 64 C14 36 36 14 64 14" opacity=".6"/>
+        <path d="M18 30 C24 22 32 20 38 24 C30 26 24 30 18 30Z" fill="currentColor"/>
+        <path d="M30 18 C22 24 20 32 24 38 C26 30 30 24 30 18Z" fill="currentColor"/>
+        <circle cx="10" cy="10" r="3.5" fill="currentColor"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- Telegram muhiti ----------
+  // Backend: Telegram Serverless (ruxsat bo'lsa) yoki Supabase Edge Function
+  var API_URL = 'https://rqbhqrgjbpeaurmwyjhk.supabase.co/functions/v1/api';
+  var BOT_USERNAME = 'toylarmuborak_app_bot';
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var HAS_SERVERLESS = !!(tg && tg.Serverless && typeof tg.Serverless.call === 'function');
+  var LIVE = !!(tg && tg.initData && (HAS_SERVERLESS || API_URL));
+  if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+
+  // ---------- Yordamchilar ----------
+  var MONTHS = ['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
+  var DAYS = ['yakshanba','dushanba','seshanba','chorshanba','payshanba','juma','shanba'];
+  var THEMES = [
+    { id: 'zangori', name: 'Zangori', color: '#0f3d4a' },
+    { id: 'oltin', name: 'Oltin', color: '#b8892d' },
+    { id: 'anor', name: 'Anor', color: '#7a1f2b' },
+    { id: 'tun', name: 'Tun', color: '#141b33' }
+  ];
+  var STATUS = {
+    yes: { label: 'Keladi', emoji: '✅' },
+    no: { label: 'Kelmaydi', emoji: '❌' },
+    maybe: { label: 'Aniq emas', emoji: '🤔' },
+    invited: { label: 'Javob kutilmoqda', emoji: '⏳' }
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function $(sel) { return document.querySelector(sel); }
+  function weddingDate(w) { return new Date(w.date + 'T' + w.time + ':00+05:00'); }
+  function fmtDate(w) {
+    var p = w.date.split('-');
+    var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    return +p[2] + '-' + MONTHS[+p[1] - 1] + ', ' + p[0] + '-yil';
+  }
+  function fmtDay(w) {
+    var p = w.date.split('-');
+    return DAYS[new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay()];
+  }
+  function daysLeft(w) {
+    var ms = weddingDate(w) - Date.now();
+    return Math.ceil(ms / 86400000);
+  }
+  function plural(n, word) { return n + ' ' + word; }
+  function haptic(type) { try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred(type); } catch (e) {} }
+  function toast(text) {
+    var t = document.createElement('div');
+    t.className = 'toast'; t.textContent = text;
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2200);
+  }
+  function openLink(url) {
+    if (!url) return;
+    if (tg && tg.openLink) { try { tg.openLink(url); return; } catch (e) {} }
+    window.open(url, '_blank', 'noopener');
+  }
+  function shareInvite(w) {
+    var text = '💌 ' + w.groom + ' va ' + w.bride + ' nikoh to\'yiga taklifnoma. Javobingizni bir tugma bilan yuboring:';
+    var url = 'https://t.me/share/url?url=' + encodeURIComponent(w.link) + '&text=' + encodeURIComponent(text);
+    if (LIVE && tg.openTelegramLink) { tg.openTelegramLink(url); }
+    else { copy(w.link); }
+  }
+  function copy(text) {
+    var done = function () { toast('Havola nusxalandi'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { prompt('Havolani nusxalang:', text); });
+    } else { prompt('Havolani nusxalang:', text); }
+  }
+
+  // ---------- Backend chaqiruvi ----------
+  function call(name, input) {
+    return new Promise(function (resolve, reject) {
+      if (LIVE && HAS_SERVERLESS) {
+        tg.Serverless.call(name, input || {}, function (err, res) {
+          if (err) reject(new Error(err.message || 'Xatolik yuz berdi')); else resolve(res);
+        });
+      } else if (LIVE) {
+        fetch(API_URL, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ name: name, input: input || {}, initData: tg.initData })
+        }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (j) {
+          if (j && j.error) reject(new Error(j.error.message || 'Xatolik yuz berdi'));
+          else if (j && 'result' in j) resolve(j.result);
+          else reject(new Error('Server javob bermadi, qayta urinib ko\'ring'));
+        }, function () { reject(new Error('Internet aloqasini tekshiring')); });
+      } else {
+        setTimeout(function () {
+          try { resolve(Mock[name](input || {})); } catch (e) { reject(e); }
+        }, 120);
+      }
+    });
+  }
+
+  // ---------- Demo rejim (Telegram'dan tashqarida ochilganda) ----------
+  var Mock = (function () {
+    var KEY = 'toy-taklifnoma-demo-v1';
+    var mem = null;
+    var asGuest = false;
+    function load() {
+      if (mem) return mem;
+      try { mem = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+      if (!mem) mem = seed();
+      return mem;
+    }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} }
+    function seed() {
+      var d = new Date(Date.now() + 45 * 86400000);
+      var iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      var now = Math.floor(Date.now() / 1000);
+      return {
+        nextId: 10,
+        weddings: [{
+          code: 'demo123', ownerId: 1, groom: 'Jasur', bride: 'Malika', date: iso, time: '18:00',
+          venue: '"Navro\'z" to\'yxonasi', address: 'Toshkent, Chilonzor tumani, Bunyodkor ko\'chasi', mapUrl: 'https://yandex.uz/maps',
+          hosts: 'Karimovlar va Rahimovlar oilasi', theme: 'zangori', guestLimit: 200,
+          message: 'Hayotimizning eng baxtli kunida siz azizlarni yonimizda ko\'rishni istaymiz. Nikoh to\'yimizga marhamat qiling!'
+        }],
+        guests: [
+          { id: 1, weddingCode: 'demo123', tgId: 11, name: 'Aziz Tursunov', side: 'kuyov', status: 'yes', persons: 2, note: '', source: 'telegram', updatedAt: now - 600 },
+          { id: 2, weddingCode: 'demo123', tgId: 12, name: 'Dilnoza opa', side: 'kelin', status: 'yes', persons: 4, note: 'Bolalar bilan kelamiz', source: 'telegram', updatedAt: now - 3600 },
+          { id: 3, weddingCode: 'demo123', tgId: 13, name: 'Sardor', side: 'kuyov', status: 'maybe', persons: 1, note: '', source: 'telegram', updatedAt: now - 7200 },
+          { id: 4, weddingCode: 'demo123', tgId: 14, name: 'Nodira Karimova', side: 'kelin', status: 'no', persons: 0, note: 'Safarda bo\'laman, tabriklayman!', source: 'telegram', updatedAt: now - 9000 },
+          { id: 5, weddingCode: 'demo123', tgId: null, name: 'Bobojon buva', side: 'kuyov', status: 'invited', persons: 2, note: 'Telefon orqali aytiladi', source: 'manual', updatedAt: now - 12000 }
+        ]
+      };
+    }
+    function uid() { return asGuest ? 2 : 1; }
+    function link(code) { return 'https://t.me/' + BOT_USERNAME + '?startapp=' + code; }
+    function find(code) {
+      var w = load().weddings.filter(function (x) { return x.code === String(code || '').toLowerCase(); })[0];
+      if (!w) throw new Error('Taklifnoma topilmadi');
+      return w;
+    }
+    function own(code) { var w = find(code); if (w.ownerId !== uid()) throw new Error('Bu amal faqat to\'y egasi uchun'); return w; }
+    function pub(w) { var o = {}; ['code','groom','bride','date','time','venue','address','mapUrl','hosts','message','theme'].forEach(function (k) { o[k] = w[k] || ''; }); return o; }
+    function ownerView(w) { var o = pub(w); o.guestLimit = w.guestLimit; o.link = link(w.code); return o; }
+    function check(i) {
+      ['groom','bride','date','time','venue'].forEach(function (k) { if (!String(i[k] || '').trim()) throw new Error('Majburiy maydonlarni to\'ldiring'); });
+      if (i.mapUrl && !/^https:\/\//i.test(i.mapUrl)) throw new Error('Xarita havolasi https:// bilan boshlanishi kerak');
+      return { groom: i.groom.trim(), bride: i.bride.trim(), date: i.date, time: i.time, venue: i.venue.trim(), address: (i.address || '').trim(), mapUrl: (i.mapUrl || '').trim(), hosts: (i.hosts || '').trim(), message: (i.message || '').trim(), theme: i.theme || 'zangori', guestLimit: +i.guestLimit || 200 };
+    }
+    return {
+      setGuest: function (v) { asGuest = v; },
+      isGuest: function () { return asGuest; },
+      reset: function () { mem = seed(); save(); },
+      myWeddings: function () { return { weddings: load().weddings.filter(function (w) { return w.ownerId === uid(); }).slice().reverse().map(ownerView) }; },
+      createWedding: function (i) {
+        var data = check(i); var code = Math.random().toString(36).slice(2, 9);
+        data.code = code; data.ownerId = uid(); load().weddings.push(data); save();
+        return { wedding: ownerView(data) };
+      },
+      updateWedding: function (i) { var w = own(i.code); Object.assign(w, check(i)); save(); return { wedding: ownerView(w) }; },
+      getInvitation: function (i) {
+        var w = find(i.code);
+        var mine = load().guests.filter(function (g) { return g.weddingCode === w.code && g.tgId === uid(); })[0];
+        return { wedding: pub(w), isOwner: w.ownerId === uid(), myAnswer: mine ? { status: mine.status, persons: mine.persons, name: mine.name, note: mine.note } : null, suggestedName: asGuest ? 'Mehmon (demo)' : 'Siz' };
+      },
+      rsvp: function (i) {
+        var w = find(i.code); var db = load();
+        var persons = i.status === 'no' ? 0 : Math.max(1, Math.min(20, +i.persons || 1));
+        var g = db.guests.filter(function (x) { return x.weddingCode === w.code && x.tgId === uid(); })[0];
+        var data = { status: i.status, persons: persons, name: (i.name || '').trim() || 'Mehmon', note: (i.note || '').trim(), side: i.side || '', updatedAt: Math.floor(Date.now() / 1000) };
+        if (g) Object.assign(g, data); else { data.id = db.nextId++; data.weddingCode = w.code; data.tgId = uid(); data.source = 'telegram'; db.guests.push(data); }
+        save(); return { ok: true, myAnswer: { status: data.status, persons: persons, name: data.name, note: data.note } };
+      },
+      guestList: function (i) {
+        var w = own(i.code);
+        var list = load().guests.filter(function (g) { return g.weddingCode === w.code; }).sort(function (a, b) { return b.updatedAt - a.updatedAt; });
+        var s = { total: list.length, yes: 0, no: 0, maybe: 0, invited: 0, yesPersons: 0, maybePersons: 0, limit: w.guestLimit };
+        list.forEach(function (g) { if (g.status === 'yes') { s.yes++; s.yesPersons += g.persons; } else if (g.status === 'no') s.no++; else if (g.status === 'maybe') { s.maybe++; s.maybePersons += g.persons; } else s.invited++; });
+        s.overLimit = s.yesPersons > s.limit;
+        return { wedding: ownerView(w), stats: s, guests: list };
+      },
+      saveGuest: function (i) {
+        var w = own(i.code); var db = load();
+        if (!String(i.name || '').trim()) throw new Error('Ismni kiriting');
+        var data = { name: i.name.trim(), side: i.side || '', status: i.status || 'invited', persons: i.status === 'no' ? 0 : Math.max(1, +i.persons || 1), note: (i.note || '').trim(), updatedAt: Math.floor(Date.now() / 1000) };
+        if (i.id) { var g = db.guests.filter(function (x) { return x.id === i.id && x.weddingCode === w.code; })[0]; if (!g) throw new Error('Mehmon topilmadi'); Object.assign(g, data); }
+        else { data.id = db.nextId++; data.weddingCode = w.code; data.tgId = null; data.source = 'manual'; db.guests.push(data); }
+        save(); return { ok: true };
+      },
+      deleteGuest: function (i) { var w = own(i.code); var db = load(); db.guests = db.guests.filter(function (g) { return !(g.id === i.id && g.weddingCode === w.code); }); save(); return { ok: true }; }
+    };
+  })();
+
+  // ---------- Navigatsiya ----------
+  var app = $('#app');
+  var stack = [];
+  var countdownTimer = null;
+
+  function go(view, params, replace) {
+    if (replace) stack.pop();
+    stack.push({ view: view, params: params || {} });
+    render();
+  }
+  function back() {
+    if (stack.length > 1) { stack.pop(); render(); }
+  }
+  if (tg && tg.BackButton) { tg.BackButton.onClick(back); }
+
+  function render() {
+    clearInterval(countdownTimer);
+    var cur = stack[stack.length - 1];
+    if (tg && tg.BackButton) { stack.length > 1 ? tg.BackButton.show() : tg.BackButton.hide(); }
+    window.scrollTo(0, 0);
+    VIEWS[cur.view](cur.params);
+  }
+
+  function shell(html, opts) {
+    opts = opts || {};
+    var ribbon = LIVE ? '' : '<div class="demo-ribbon">Demo rejim: ma\'lumotlar faqat shu brauzerda saqlanadi' + (Mock.isGuest() ? ' · <b>mehmon sifatida</b>' : '') + '</div>';
+    var backBtn = (!LIVE && stack.length > 1) ? '<button class="btn secondary" id="demoBack" style="width:auto;padding:8px 14px;margin-bottom:12px">← Orqaga</button>' : '';
+    app.innerHTML = ribbon + (opts.raw ? html : '<div class="wrap">' + backBtn + html + '</div>');
+    var b = $('#demoBack'); if (b) b.onclick = function () { if (Mock.isGuest() && stack[stack.length - 2] && stack[stack.length - 2].view !== 'invite') Mock.setGuest(false); back(); };
+  }
+
+  function showError(e) {
+    haptic('error');
+    shell('<div class="error">' + esc(e && e.message || 'Xatolik yuz berdi') + '</div><button class="btn" id="retry">Qayta urinish</button>');
+    $('#retry').onclick = render;
+  }
+
+  // ---------- Ko'rinishlar ----------
+  var VIEWS = {};
+
+  // Bosh sahifa: mening taklifnomalarim
+  VIEWS.home = function () {
+    shell('<div class="loading">Yuklanmoqda…</div>');
+    call('myWeddings').then(function (res) {
+      var list = res.weddings || [];
+      var html = '<h1>💍 Taklifnomalarim</h1><p class="sub">To\'yingiz uchun elektron taklifnoma yarating va kim kelishini kuzating.</p>';
+      if (!list.length) {
+        html += '<div class="card empty"><div class="big">💌</div><p>Hali taklifnoma yo\'q.<br>Birinchisini 2 daqiqada yarating.</p></div>';
+      } else {
+        list.forEach(function (w, idx) {
+          var t = THEMES.filter(function (x) { return x.id === w.theme; })[0] || THEMES[0];
+          var dl = daysLeft(w);
+          var when = dl > 0 ? plural(dl, 'kun qoldi') : (dl === 0 ? 'Bugun!' : 'O\'tib ketdi');
+          html += '<div class="card wcard" data-i="' + idx + '"><div class="ring" style="background:' + t.color + ';color:#fff">💍</div>' +
+            '<div><div class="names">' + esc(w.groom) + ' & ' + esc(w.bride) + '</div><div class="muted">' + esc(fmtDate(w)) + ' · ' + esc(when) + '</div></div><div class="chev">›</div></div>';
+        });
+      }
+      html += '<button class="btn" id="newW">+ Yangi taklifnoma</button>';
+      if (!LIVE) html += '<p class="muted center" style="margin-top:18px"><a href="#" id="resetDemo" style="color:var(--link)">Demo ma\'lumotlarini tiklash</a></p>';
+      shell(html);
+      Array.prototype.forEach.call(document.querySelectorAll('.wcard'), function (el) {
+        el.onclick = function () { go('dashboard', { code: list[+el.dataset.i].code }); };
+      });
+      $('#newW').onclick = function () { go('form', {}); };
+      var r = $('#resetDemo'); if (r) r.onclick = function (e) { e.preventDefault(); Mock.reset(); render(); };
+    }, showError);
+  };
+
+  // Taklifnoma yaratish / tahrirlash formasi
+  VIEWS.form = function (p) {
+    var w = p.wedding || { theme: 'zangori', time: '18:00', guestLimit: 200, message: 'Hayotimizning eng baxtli kunida siz azizlarni yonimizda ko\'rishni istaymiz. Nikoh to\'yimizga marhamat qiling!' };
+    var editing = !!p.wedding;
+    var html = '<h1>' + (editing ? 'Taklifnomani tahrirlash' : 'Yangi taklifnoma') + '</h1><p class="sub">Yulduzcha (*) bilan belgilanganlar majburiy.</p>' +
+      '<div class="card">' +
+      '<div class="row"><div><label>Kuyov ismi *</label><input id="f_groom" maxlength="60" value="' + esc(w.groom) + '" placeholder="Jasur"></div>' +
+      '<div><label>Kelin ismi *</label><input id="f_bride" maxlength="60" value="' + esc(w.bride) + '" placeholder="Malika"></div></div>' +
+      '<div class="row"><div><label>Sana *</label><input id="f_date" type="date" value="' + esc(w.date) + '"></div>' +
+      '<div><label>Vaqt *</label><input id="f_time" type="time" value="' + esc(w.time) + '"></div></div>' +
+      '<label>To\'yxona *</label><input id="f_venue" maxlength="100" value="' + esc(w.venue) + '" placeholder="&quot;Navro\'z&quot; to\'yxonasi">' +
+      '<label>Manzil</label><input id="f_address" maxlength="200" value="' + esc(w.address) + '" placeholder="Shahar, tuman, ko\'cha">' +
+      '<label>Xarita havolasi (Yandex yoki Google)</label><input id="f_mapUrl" maxlength="500" value="' + esc(w.mapUrl) + '" placeholder="https://yandex.uz/maps/...">' +
+      '</div><div class="card">' +
+      '<label style="margin-top:0">Taklif matni</label><textarea id="f_message" maxlength="600">' + esc(w.message) + '</textarea>' +
+      '<label>Taklif qiluvchilar</label><input id="f_hosts" maxlength="120" value="' + esc(w.hosts) + '" placeholder="Karimovlar oilasi">' +
+      '<label>Mehmonlar chegarasi (kishi)</label><input id="f_guestLimit" type="number" min="10" max="1000" value="' + esc(w.guestLimit) + '">' +
+      '<p class="muted">Qonun bo\'yicha oilaviy tadbirlarda mehmonlar soni 200 kishigacha cheklangan.</p>' +
+      '</div><div class="card"><label style="margin-top:0">Rang mavzusi</label><div class="themes">' +
+      THEMES.map(function (t) { return '<div class="swatch' + (t.id === w.theme ? ' on' : '') + '" data-t="' + t.id + '" style="background:' + t.color + '"><span>' + t.name + '</span></div>'; }).join('') +
+      '</div></div><div id="ferr"></div><button class="btn" id="saveW">' + (editing ? 'Saqlash' : 'Taklifnomani yaratish') + '</button>';
+    shell(html);
+    var theme = w.theme;
+    Array.prototype.forEach.call(document.querySelectorAll('.swatch'), function (el) {
+      el.onclick = function () {
+        theme = el.dataset.t;
+        Array.prototype.forEach.call(document.querySelectorAll('.swatch'), function (x) { x.classList.toggle('on', x === el); });
+      };
+    });
+    $('#saveW').onclick = function () {
+      var input = { theme: theme };
+      ['groom','bride','date','time','venue','address','mapUrl','message','hosts','guestLimit'].forEach(function (k) { input[k] = $('#f_' + k).value; });
+      if (editing) input.code = w.code;
+      var btn = this; btn.disabled = true;
+      call(editing ? 'updateWedding' : 'createWedding', input).then(function (res) {
+        haptic('success');
+        toast(editing ? 'Saqlandi' : 'Taklifnoma tayyor!');
+        go('dashboard', { code: res.wedding.code }, true);
+      }, function (e) {
+        btn.disabled = false; haptic('error');
+        $('#ferr').innerHTML = '<div class="error">' + esc(e.message) + '</div>';
+      });
+    };
+  };
+
+  // To'y egasi paneli: statistika, mehmonlar, ulashish
+  VIEWS.dashboard = function (p) {
+    shell('<div class="loading">Yuklanmoqda…</div>');
+    call('guestList', { code: p.code }).then(function (res) {
+      var w = res.wedding, s = res.stats, list = res.guests;
+      var filter = p.filter || 'all';
+      var pct = Math.min(100, Math.round(s.yesPersons / Math.max(1, s.limit) * 100));
+      var dl = daysLeft(w);
+      var html = '<h1>' + esc(w.groom) + ' & ' + esc(w.bride) + '</h1>' +
+        '<p class="sub">' + esc(fmtDate(w)) + ', ' + esc(w.time) + ' · ' + esc(w.venue) + (dl > 0 ? ' · ' + dl + ' kun qoldi' : '') + '</p>' +
+        '<div class="row" style="margin-bottom:12px"><button class="btn" id="share">📤 Yuborish</button><button class="btn secondary" id="preview">👁 Ko\'rish</button></div>' +
+        '<div class="card"><div class="muted">Keladiganlar: <b style="color:var(--text)">' + s.yesPersons + '</b> / ' + s.limit + ' kishi' +
+        (s.maybePersons ? ' (yana ' + s.maybePersons + ' kishi aniq emas)' : '') + '</div>' +
+        '<div class="bar' + (s.overLimit ? ' over' : '') + '"><i style="width:' + pct + '%"></i></div>' +
+        (s.overLimit ? '<div class="muted" style="color:var(--no)">⚠️ Chegaradan oshdi. Ro\'yxatni qayta ko\'rib chiqing.</div>' : '') + '</div>' +
+        '<div class="stats">' +
+        '<div class="stat"><b style="color:var(--ok)">' + s.yes + '</b><small>✅ Keladi</small></div>' +
+        '<div class="stat"><b style="color:#b38600">' + s.maybe + '</b><small>🤔 Aniq emas</small></div>' +
+        '<div class="stat"><b style="color:var(--no)">' + s.no + '</b><small>❌ Kelmaydi</small></div>' +
+        '<div class="stat"><b>' + s.invited + '</b><small>⏳ Javob kutilmoqda</small></div></div>' +
+        '<h2>Mehmonlar (' + s.total + ')</h2><div class="tabs">' +
+        [['all','Hammasi'],['yes','Keladi'],['maybe','Aniq emas'],['no','Kelmaydi'],['invited','Kutilmoqda'],['kuyov','Kuyov tomoni'],['kelin','Kelin tomoni']].map(function (t) {
+          return '<button class="tab' + (filter === t[0] ? ' on' : '') + '" data-f="' + t[0] + '">' + t[1] + '</button>';
+        }).join('') + '</div>';
+      var shown = list.filter(function (g) {
+        if (filter === 'all') return true;
+        if (filter === 'kuyov' || filter === 'kelin') return g.side === filter;
+        return g.status === filter;
+      });
+      if (!shown.length) {
+        html += '<div class="card empty">' + (s.total ? 'Bu bo\'limda hech kim yo\'q.' : 'Hali hech kim javob bermadi.<br>Taklifnomani yuboring, javoblar shu yerda ko\'rinadi.') + '</div>';
+      } else {
+        html += '<div class="card" style="padding:4px 16px">' + shown.map(function (g) {
+          var st = STATUS[g.status] || STATUS.invited;
+          return '<div class="guest" data-id="' + g.id + '"><div style="flex:1;min-width:0"><div class="gname">' + esc(g.name) + (g.source === 'manual' ? ' <span class="side">· qo\'lda</span>' : '') + '</div>' +
+            '<div class="side">' + [g.side ? (g.side === 'kuyov' ? 'Kuyov tomoni' : 'Kelin tomoni') : '', g.status !== 'no' ? g.persons + ' kishi' : ''].filter(Boolean).join(' · ') + '</div>' +
+            (g.note ? '<div class="muted" style="margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">“' + esc(g.note) + '”</div>' : '') +
+            '</div><span class="chip ' + esc(g.status) + '">' + st.emoji + ' ' + st.label + '</span></div>';
+        }).join('') + '</div>';
+      }
+      html += '<button class="btn secondary" id="addG">+ Mehmonni qo\'lda qo\'shish</button>' +
+        '<p class="muted center">Telegram\'i yo\'q qarindoshlarni ham ro\'yxatga kiriting.</p>' +
+        '<button class="btn secondary" id="edit" style="margin-top:12px">✏️ Taklifnomani tahrirlash</button>';
+      shell(html);
+
+      $('#share').onclick = function () { shareInvite(w); };
+      $('#preview').onclick = function () { if (!LIVE) Mock.setGuest(true); go('invite', { code: w.code, preview: true }); };
+      $('#edit').onclick = function () { go('form', { wedding: w }); };
+      $('#addG').onclick = function () { guestSheet(w, null); };
+      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (el) {
+        el.onclick = function () { stack[stack.length - 1].params.filter = el.dataset.f; render(); };
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('.guest'), function (el) {
+        el.onclick = function () {
+          var g = list.filter(function (x) { return x.id === +el.dataset.id; })[0];
+          guestSheet(w, g);
+        };
+      });
+    }, showError);
+  };
+
+  // Mehmon qo'shish / tahrirlash oynasi
+  function guestSheet(w, g) {
+    var isNew = !g;
+    g = g || { name: '', side: '', status: 'invited', persons: 1, note: '' };
+    var bg = document.createElement('div');
+    bg.className = 'sheet-bg';
+    bg.innerHTML = '<div class="sheet"><h2 style="margin-top:0">' + (isNew ? 'Mehmon qo\'shish' : 'Mehmon') + '</h2>' +
+      (g.source === 'telegram' ? '<p class="muted">Bu mehmon o\'zi Telegram orqali javob bergan.</p>' : '') +
+      '<label>Ism *</label><input id="g_name" maxlength="100" value="' + esc(g.name) + '" placeholder="Masalan: Bobojon buva">' +
+      '<div class="row"><div><label>Tomon</label><select id="g_side"><option value="">—</option><option value="kuyov"' + (g.side === 'kuyov' ? ' selected' : '') + '>Kuyov tomoni</option><option value="kelin"' + (g.side === 'kelin' ? ' selected' : '') + '>Kelin tomoni</option></select></div>' +
+      '<div><label>Kishilar soni</label><input id="g_persons" type="number" min="1" max="20" value="' + esc(Math.max(1, g.persons || 1)) + '"></div></div>' +
+      '<label>Holat</label><select id="g_status">' + ['invited','yes','maybe','no'].map(function (k) { return '<option value="' + k + '"' + (g.status === k ? ' selected' : '') + '>' + STATUS[k].emoji + ' ' + STATUS[k].label + '</option>'; }).join('') + '</select>' +
+      '<label>Izoh</label><input id="g_note" maxlength="300" value="' + esc(g.note) + '">' +
+      '<div id="gerr"></div><button class="btn" id="g_save" style="margin-top:16px">Saqlash</button>' +
+      (isNew ? '' : '<button class="btn danger" id="g_del" style="margin-top:6px">Ro\'yxatdan o\'chirish</button>') +
+      '<button class="btn secondary" id="g_close" style="margin-top:6px">Yopish</button></div>';
+    document.body.appendChild(bg);
+    function close() { bg.remove(); }
+    bg.onclick = function (e) { if (e.target === bg) close(); };
+    $('#g_close').onclick = close;
+    $('#g_save').onclick = function () {
+      var btn = this; btn.disabled = true;
+      call('saveGuest', { code: w.code, id: g.id, name: $('#g_name').value, side: $('#g_side').value, status: $('#g_status').value, persons: +$('#g_persons').value || 1, note: $('#g_note').value })
+        .then(function () { haptic('success'); close(); render(); }, function (e) { btn.disabled = false; $('#gerr').innerHTML = '<div class="error">' + esc(e.message) + '</div>'; });
+    };
+    var del = $('#g_del');
+    if (del) del.onclick = function () {
+      var doDelete = function (ok) {
+        if (!ok) return;
+        call('deleteGuest', { code: w.code, id: g.id }).then(function () { close(); render(); }, function (e) { $('#gerr').innerHTML = '<div class="error">' + esc(e.message) + '</div>'; });
+      };
+      if (LIVE && tg.showConfirm) tg.showConfirm(g.name + ' ro\'yxatdan o\'chirilsinmi?', doDelete);
+      else doDelete(window.confirm(g.name + ' ro\'yxatdan o\'chirilsinmi?'));
+    };
+  }
+
+  // Taklifnoma: mehmon ko'radigan sahifa
+  VIEWS.invite = function (p) {
+    shell('<div class="loading">Yuklanmoqda…</div>');
+    call('getInvitation', { code: p.code }).then(function (res) {
+      var w = res.wedding;
+      var ans = res.myAnswer;
+      var state = { status: ans ? ans.status : '', persons: ans && ans.persons ? ans.persons : 1, name: ans ? ans.name : res.suggestedName, note: ans ? ans.note : '', side: '', editing: !ans };
+      if (tg && tg.setHeaderColor) { try { tg.setHeaderColor((THEMES.filter(function (t) { return t.id === w.theme; })[0] || THEMES[0]).color); } catch (e) {} }
+
+      function paper() {
+        return '<div class="paper">' +
+          '<svg class="corner tl"><use href="#corner"/></svg><svg class="corner tr"><use href="#corner"/></svg>' +
+          '<svg class="corner bl"><use href="#corner"/></svg><svg class="corner br"><use href="#corner"/></svg>' +
+          '<svg class="orn"><use href="#star"/></svg>' +
+          '<div class="greet">Nikoh to\'yiga taklifnoma</div>' +
+          '<div class="couple">' + esc(w.groom) + '<span class="amp">va</span>' + esc(w.bride) + '</div>' +
+          (w.message ? '<div class="msg">' + esc(w.message) + '</div>' : '') +
+          '<div class="divider">✦</div>' +
+          '<div class="when">' + esc(fmtDate(w)) + '<small>' + esc(fmtDay(w)) + ', soat ' + esc(w.time) + ' da</small></div>' +
+          '<div id="cd" class="countdown"></div>' +
+          '<div class="divider">✦</div>' +
+          '<div class="venue">' + esc(w.venue) + '</div>' +
+          (w.address ? '<div class="addr">' + esc(w.address) + '</div>' : '') +
+          (w.mapUrl ? '<button class="maplink" id="map">📍 Xaritada ochish</button>' : '') +
+          (w.hosts ? '<div class="hosts">Hurmat bilan, ' + esc(w.hosts) + '</div>' : '') +
+          '</div>';
+      }
+
+      function rsvpBlock() {
+        if (!state.editing && state.status) {
+          var msg = state.status === 'yes' ? 'Sizni kutib qolamiz! ' + state.persons + ' kishi uchun joy tayyorlanadi.'
+            : state.status === 'no' ? 'Javobingiz uchun rahmat. Duolaringizni kutib qolamiz.'
+            : 'Rahmat! Aniq bo\'lganda javobni o\'zgartirishingiz mumkin.';
+          return '<div class="rsvp"><div class="thanks"><div class="e">' + STATUS[state.status].emoji + '</div><h3>Javobingiz qabul qilindi</h3><p>' + esc(msg) + '</p></div>' +
+            '<button class="btn" id="change">Javobni o\'zgartirish</button></div>';
+        }
+        return '<div class="rsvp"><h3>Kela olasizmi?</h3><p>Javobingiz kelin-kuyovga to\'yni rejalashtirishda yordam beradi</p>' +
+          '<div class="choices">' +
+          ['yes','maybe','no'].map(function (k) {
+            var lbl = k === 'yes' ? 'Kelaman' : k === 'no' ? 'Kela olmayman' : 'Hali bilmayman';
+            return '<button class="choice' + (state.status === k ? ' on' : '') + '" data-s="' + k + '"><span class="e">' + STATUS[k].emoji + '</span>' + lbl + '</button>';
+          }).join('') + '</div>' +
+          '<div id="more"' + (state.status && state.status !== 'no' ? '' : ' style="display:none"') + '>' +
+          '<label>Necha kishi bo\'lasiz? (o\'zingiz bilan)</label><div class="stepper"><button id="minus">−</button><b id="pcount">' + state.persons + '</b><button id="plus">+</button></div>' +
+          '<label>Qaysi tomondansiz?</label><select id="r_side"><option value="">Tanlang</option><option value="kuyov">Kuyov tomoni</option><option value="kelin">Kelin tomoni</option></select>' +
+          '</div>' +
+          '<label>Ismingiz</label><input id="r_name" maxlength="100" value="' + esc(state.name) + '">' +
+          '<label>Tabrik yoki izoh (ixtiyoriy)</label><input id="r_note" maxlength="300" value="' + esc(state.note) + '" placeholder="Masalan: Baxtli bo\'linglar!">' +
+          '<div id="rerr"></div><button class="btn" id="send"' + (state.status ? '' : ' disabled') + '>Javobni yuborish</button></div>';
+      }
+
+      function draw() {
+        var top = '';
+        if (res.isOwner || p.preview) {
+          top = '<div class="owner-bar">👁 Mehmonlar taklifnomani shunday ko\'radi' +
+            (res.isOwner || !LIVE ? '<button id="toDash">Panelga qaytish</button>' : '') + '</div>';
+        }
+        shell('<div class="inv ' + esc(w.theme) + '">' + top + paper() + (res.isOwner && LIVE ? '' : rsvpBlock()) +
+          '<div class="foot">Elektron taklifnoma · Telegram</div></div>', { raw: true });
+        bind();
+        tick(); countdownTimer = setInterval(tick, 30000);
+      }
+
+      function tick() {
+        var el = $('#cd'); if (!el) return;
+        var ms = weddingDate(w) - Date.now();
+        if (ms <= 0) { el.innerHTML = '<div style="padding:8px 16px"><b style="font-size:20px">' + (ms > -86400000 ? 'Bugun! 🎉' : 'To\'y bo\'lib o\'tdi') + '</b></div>'; return; }
+        var d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000), m = Math.floor(ms % 3600000 / 60000);
+        el.innerHTML = '<div><b>' + d + '</b><span>kun</span></div><div><b>' + h + '</b><span>soat</span></div><div><b>' + m + '</b><span>daqiqa</span></div>';
+      }
+
+      function bind() {
+        var map = $('#map'); if (map) map.onclick = function () { openLink(w.mapUrl); };
+        var td = $('#toDash'); if (td) td.onclick = function () {
+          if (!LIVE) Mock.setGuest(false);
+          if (stack.length > 1 && stack[stack.length - 2].view === 'dashboard') back();
+          else go('dashboard', { code: w.code }, true);
+        };
+        var ch = $('#change'); if (ch) ch.onclick = function () { state.editing = true; draw(); };
+        Array.prototype.forEach.call(document.querySelectorAll('.choice'), function (el) {
+          el.onclick = function () {
+            state.status = el.dataset.s;
+            Array.prototype.forEach.call(document.querySelectorAll('.choice'), function (x) { x.classList.toggle('on', x === el); });
+            $('#more').style.display = state.status === 'no' ? 'none' : '';
+            $('#send').disabled = false;
+            try { tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); } catch (e) {}
+          };
+        });
+        var minus = $('#minus'), plus = $('#plus');
+        if (minus) minus.onclick = function () { state.persons = Math.max(1, state.persons - 1); $('#pcount').textContent = state.persons; };
+        if (plus) plus.onclick = function () { state.persons = Math.min(20, state.persons + 1); $('#pcount').textContent = state.persons; };
+        var side = $('#r_side'); if (side) side.value = state.side;
+        var send = $('#send');
+        if (send) send.onclick = function () {
+          state.name = $('#r_name').value; state.note = $('#r_note').value; state.side = $('#r_side').value;
+          send.disabled = true;
+          call('rsvp', { code: w.code, status: state.status, persons: state.persons, name: state.name, note: state.note, side: state.side }).then(function (r) {
+            haptic('success');
+            state.editing = false; state.persons = r.myAnswer.persons || state.persons;
+            draw();
+          }, function (e) {
+            send.disabled = false; haptic('error');
+            $('#rerr').innerHTML = '<div class="error">' + esc(e.message) + '</div>';
+          });
+        };
+      }
+
+      draw();
+    }, function (e) {
+      shell('<div class="card empty"><div class="big">😔</div><p>' + esc(e.message) + '</p><p class="muted">Havolani to\'g\'ri nusxalaganingizni tekshiring.</p></div>' +
+        '<button class="btn" id="home">Bosh sahifa</button>');
+      $('#home').onclick = function () { stack = []; go('home'); };
+    });
+  };
+
+  // ---------- Ishga tushirish ----------
+  function startCode() {
+    var q = new URLSearchParams(location.search);
+    var c = q.get('code') || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '';
+    return /^[a-z0-9]{4,20}$/i.test(c) ? c.toLowerCase() : '';
+  }
+  var code = startCode();
+  if (!LIVE && new URLSearchParams(location.search).get('as') === 'guest') Mock.setGuest(true);
+  if (code) { stack = [{ view: 'home', params: {} }]; go('invite', { code: code }); }
+  else go('home');
+})();
+</script>
+</body>
+</html>
