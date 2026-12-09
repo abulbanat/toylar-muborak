@@ -136,23 +136,17 @@
 <body>
 <div id="app"><div class="loading">Yuklanmoqda…</div></div>
 
-<!-- Naqsh: sakkiz qirrali yulduz va gul (original geometrik bezak) -->
+<!-- Bezak: ikki uzuk va uchqunlar, burchaklarda gul -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="star" viewBox="0 0 100 100">
-      <g fill="none" stroke="currentColor" stroke-width="2">
-        <rect x="22" y="22" width="56" height="56"/>
-        <rect x="22" y="22" width="56" height="56" transform="rotate(45 50 50)"/>
-        <circle cx="50" cy="50" r="15"/>
-        <circle cx="50" cy="50" r="6" fill="currentColor"/>
-        <path d="M50 4 L50 14 M50 86 L50 96 M4 50 L14 50 M86 50 L96 50"/>
+      <g fill="none" stroke="currentColor" stroke-width="5">
+        <ellipse cx="38" cy="58" rx="22" ry="20"/>
+        <ellipse cx="62" cy="58" rx="22" ry="20"/>
       </g>
-      <g fill="currentColor">
-        <path d="M50 35 C54 42 54 44 50 50 C46 44 46 42 50 35Z"/>
-        <path d="M50 65 C54 58 54 56 50 50 C46 56 46 58 50 65Z"/>
-        <path d="M35 50 C42 46 44 46 50 50 C44 54 42 54 35 50Z"/>
-        <path d="M65 50 C58 46 56 46 50 50 C56 54 58 54 65 50Z"/>
-      </g>
+      <path d="M62 30 L56 38 L62 46 L68 38Z" fill="currentColor"/>
+      <path d="M22 22 C23 27 25 29 30 30 C25 31 23 33 22 38 C21 33 19 31 14 30 C19 29 21 27 22 22Z" fill="currentColor" opacity=".8"/>
+      <path d="M82 18 C83 22 84 23 88 24 C84 25 83 26 82 30 C81 26 80 25 76 24 C80 23 81 22 82 18Z" fill="currentColor" opacity=".7"/>
     </symbol>
     <symbol id="corner" viewBox="0 0 70 70">
       <g fill="none" stroke="currentColor" stroke-width="1.6">
